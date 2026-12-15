@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hod mincou - Panna alebo Orol?</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, rgba(0, 122, 255, 0.85), rgba(175, 82, 222, 0.92));
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.85);
+            --text-muted: rgba(255, 255, 255, 0.7);
+            --card-bg: rgba(255, 255, 255, 0.16);
+            --card-border: rgba(255, 255, 255, 0.15);
+            --btn-bg: #ffffff;
+            --btn-text: #007AFF;
+            --btn-shadow: rgba(0, 0, 0, 0.25);
+            --coin-shadow: rgba(0, 0, 0, 0.4);
+            --toggle-bg: rgba(255, 255, 255, 0.2);
+            --toggle-hover: rgba(255, 255, 255, 0.32);
+        }
+
+        body.dark-mode {
+            --bg-gradient: linear-gradient(135deg, #0b132b, #1c2541, #241744);
+            --text-primary: #f8fafc;
+            --text-secondary: rgba(248, 250, 252, 0.8);
+            --text-muted: rgba(248, 250, 252, 0.6);
+            --card-bg: rgba(255, 255, 255, 0.08);
+            --card-border: rgba(255, 255, 255, 0.12);
+            --btn-bg: #3b82f6;
+            --btn-text: #ffffff;
+            --btn-shadow: rgba(0, 0, 0, 0.5);
+            --coin-shadow: rgba(0, 0, 0, 0.7);
+            --toggle-bg: rgba(255, 255, 255, 0.12);
+            --toggle-hover: rgba(255, 255, 255, 0.22);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg-gradient);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+            color: var(--text-primary);
+            transition: background 0.4s ease, color 0.3s ease;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 420px;
+            min-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            text-align: center;
+        }
+
+        .top-bar {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .toggle-btn {
+            background: var(--toggle-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-primary);
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            backdrop-filter: blur(8px);
+            transition: background 0.2s ease, transform 0.15s ease;
+        }
+
+        .toggle-btn:hover {
+            background: var(--toggle-hover);
+        }
+
+        .toggle-btn:active {
+            transform: scale(0.95);
+        }
+
+        .header {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .header h1 {
+            font-size: 34px;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+        }
+
+        .header p {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .coin-scene {
+            perspective: 1000px;
+            margin: auto 0;
+        }
+
+        .coin {
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #FFCC00, #FF9500, #FFCC00);
+            border: 5px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 10px 25px var(--coin-shadow);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+            transition: transform 2s cubic-bezier(0.42, 0, 0.58, 1), box-shadow 0.4s ease;
+            transform-style: preserve-3d;
+        }
+
+        .coin-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease;
+        }
+
+        .coin-emoji-initial {
+            font-size: 80px;
+            line-height: 1;
+        }
+
+        .coin-emoji {
+            font-size: 65px;
+            line-height: 1;
+        }
+
+        .coin-label {
+            font-size: 22px;
+            font-weight: 700;
+            color: #6b4423;
+        }
+
+        .result-area {
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .result-text {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease;
+        }
+
+        .result-text.active {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .pop-in {
+            animation: springPop 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes springPop {
+            0% {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .bottom-controls {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-top: auto;
+        }
+
+        .stats-row {
+            display: flex;
+            gap: 15px;
+            width: 100%;
+        }
+
+        .stat-card {
+            flex: 1;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            padding: 15px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(8px);
+            transition: background 0.3s ease, border-color 0.3s ease;
+        }
+
+        .stat-emoji {
+            font-size: 28px;
+            line-height: 1;
+        }
+
+        .stat-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 900;
+            color: var(--text-primary);
+            line-height: 1;
+        }
+
+        .flip-btn {
+            width: 100%;
+            padding: 18px;
+            background: var(--btn-bg);
+            color: var(--btn-text);
+            border: none;
+            border-radius: 20px;
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 5px 15px var(--btn-shadow);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            transition: transform 0.15s ease, opacity 0.2s ease, background 0.3s ease, color 0.3s ease;
+        }
+
+        .flip-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+
+        .flip-btn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .flip-btn:disabled {
+            opacity: 0.75;
+            cursor: not-allowed;
+        }
+
+        .flip-icon {
+            width: 22px;
+            height: 22px;
+            fill: currentColor;
+        }
+
+        .reset-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 5px;
+            transition: color 0.2s ease;
+        }
+
+        .reset-btn:hover {
+            color: var(--text-primary);
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="top-bar">
+            <button class="toggle-btn" id="langBtn" onclick="toggleLanguage()" aria-label="Switch language">
+                🌐 <span id="langLabel">SK</span>
+            </button>
+            <button class="toggle-btn" id="themeBtn" onclick="toggleTheme()" aria-label="Toggle theme">
+                <span id="themeIcon">🌙</span> <span id="themeLabel">Tmavý</span>
+            </button>
+        </div>
+
+        <div class="header">
+            <h1 id="appTitle">HOD MINCOU</h1>
+            <p id="appSubtitle">Panna alebo Orol?</p>
+        </div>
+
+        <div class="coin-scene">
+            <div class="coin" id="coin">
+                <div class="coin-content" id="coinContent">
+                    <span class="coin-emoji-initial">🪙</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="result-area">
+            <div class="result-text" id="resultText">Stlač tlačidlo a hoď mincou</div>
+        </div>
+
+        <div class="bottom-controls">
+            <div class="stats-row">
+                <div class="stat-card">
+                    <span class="stat-emoji">👤</span>
+                    <span class="stat-title" id="headsTitle">PANNA</span>
+                    <span class="stat-value" id="headsCount">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-emoji">🦅</span>
+                    <span class="stat-title" id="tailsTitle">OROL</span>
+                    <span class="stat-value" id="tailsCount">0</span>
+                </div>
+            </div>
+
+            <button class="flip-btn" id="flipBtn" onclick="flipCoin()">
+                <svg class="flip-icon" viewBox="0 0 24 24">
+                    <path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/>
+                </svg>
+                <span id="flipBtnText">HODIŤ MINCOU</span>
+            </button>
+
+            <button class="reset-btn" id="resetBtn" onclick="resetGame()">Vynulovať štatistiku</button>
+        </div>
+    </div>
+
+    <script>
+        let isFlipping = false;
+        let rotation = 0;
+        let headsCount = 0;
+        let tailsCount = 0;
+        let currentResult = null;
+        let currentLang = 'sk';
+        let isDarkMode = false;
+
+        const translations = {
+            sk: {
+                pageTitle: 'Hod mincou - Panna alebo Orol?',
+                title: 'HOD MINCOU',
+                subtitle: 'Panna alebo Orol?',
+                prompt: 'Stlač tlačidlo a hoď mincou',
+                resultPrefix: 'Výsledok: ',
+                heads: 'Panna',
+                tails: 'Orol',
+                headsUpper: 'PANNA',
+                tailsUpper: 'OROL',
+                flipBtn: 'HODIŤ MINCOU',
+                flippingBtn: 'HÁDŽEM...',
+                resetBtn: 'Vynulovať štatistiku',
+                langLabel: 'SK',
+                themeDark: 'Tmavý',
+                themeLight: 'Svetlý'
+            },
+            en: {
+                pageTitle: 'Coin Flip - Heads or Tails?',
+                title: 'COIN FLIP',
+                subtitle: 'Heads or Tails?',
+                prompt: 'Press the button to flip the coin',
+                resultPrefix: 'Result: ',
+                heads: 'Heads',
+                tails: 'Tails',
+                headsUpper: 'HEADS',
+                tailsUpper: 'TAILS',
+                flipBtn: 'FLIP COIN',
+                flippingBtn: 'FLIPPING...',
+                resetBtn: 'Reset statistics',
+                langLabel: 'EN',
+                themeDark: 'Dark',
+                themeLight: 'Light'
+            }
+        };
+
+        const coinEl = document.getElementById('coin');
+        const coinContentEl = document.getElementById('coinContent');
+        const resultTextEl = document.getElementById('resultText');
+        const headsCountEl = document.getElementById('headsCount');
+        const tailsCountEl = document.getElementById('tailsCount');
+        const flipBtnEl = document.getElementById('flipBtn');
+        const flipBtnTextEl = document.getElementById('flipBtnText');
+
+        function updateUI() {
+            const t = translations[currentLang];
+            document.documentElement.lang = currentLang;
+            document.title = t.pageTitle;
+
+            document.getElementById('langLabel').textContent = t.langLabel;
+            document.getElementById('themeIcon').textContent = isDarkMode ? '☀️' : '🌙';
+            document.getElementById('themeLabel').textContent = isDarkMode ? t.themeLight : t.themeDark;
+
+            document.getElementById('appTitle').textContent = t.title;
+            document.getElementById('appSubtitle').textContent = t.subtitle;
+            document.getElementById('headsTitle').textContent = t.headsUpper;
+            document.getElementById('tailsTitle').textContent = t.tailsUpper;
+            document.getElementById('resetBtn').textContent = t.resetBtn;
+
+            flipBtnTextEl.textContent = isFlipping ? t.flippingBtn : t.flipBtn;
+
+            if (currentResult === 'heads') {
+                resultTextEl.textContent = `${t.resultPrefix}${t.heads}`;
+                const coinLabelEl = document.getElementById('coinLabel');
+                if (coinLabelEl) coinLabelEl.textContent = t.heads;
+            } else if (currentResult === 'tails') {
+                resultTextEl.textContent = `${t.resultPrefix}${t.tails}`;
+                const coinLabelEl = document.getElementById('coinLabel');
+                if (coinLabelEl) coinLabelEl.textContent = t.tails;
+            } else {
+                resultTextEl.textContent = t.prompt;
+            }
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'sk' ? 'en' : 'sk';
+            updateUI();
+        }
+
+        function toggleTheme() {
+            isDarkMode = !isDarkMode;
+            document.body.classList.toggle('dark-mode', isDarkMode);
+            updateUI();
+        }
+
+        function flipCoin() {
+            if (isFlipping) return;
+
+            const t = translations[currentLang];
+            isFlipping = true;
+            currentResult = null;
+            flipBtnEl.disabled = true;
+            flipBtnTextEl.textContent = t.flippingBtn;
+
+            resultTextEl.className = 'result-text';
+            resultTextEl.textContent = t.prompt;
+            coinContentEl.innerHTML = '<span class="coin-emoji-initial">🪙</span>';
+
+            const isHeads = Math.random() < 0.5;
+            const sideKey = isHeads ? 'heads' : 'tails';
+            const emoji = isHeads ? '👤' : '🦅';
+
+            rotation += 360 * 6;
+            coinEl.style.transition = 'transform 2s cubic-bezier(0.42, 0, 0.58, 1)';
+            coinEl.style.transform = `rotateX(${rotation}deg)`;
+
+            setTimeout(() => {
+                const currentT = translations[currentLang];
+                const labelText = isHeads ? currentT.heads : currentT.tails;
+                currentResult = sideKey;
+
+                coinContentEl.innerHTML = `
+                    <span class="coin-emoji pop-in">${emoji}</span>
+                    <span class="coin-label pop-in" id="coinLabel">${labelText}</span>
+                `;
+
+                resultTextEl.textContent = `${currentT.resultPrefix}${labelText}`;
+                resultTextEl.className = 'result-text active pop-in';
+
+                if (isHeads) {
+                    headsCount++;
+                    headsCountEl.textContent = headsCount;
+                } else {
+                    tailsCount++;
+                    tailsCountEl.textContent = tailsCount;
+                }
+
+                isFlipping = false;
+                flipBtnEl.disabled = false;
+                flipBtnTextEl.textContent = currentT.flipBtn;
+            }, 2000);
+        }
+
+        function resetGame() {
+            if (isFlipping) return;
+
+            const t = translations[currentLang];
+            headsCount = 0;
+            tailsCount = 0;
+            rotation = 0;
+            currentResult = null;
+
+            headsCountEl.textContent = '0';
+            tailsCountEl.textContent = '0';
+
+            coinEl.style.transition = 'transform 0.4s ease';
+            coinEl.style.transform = 'rotateX(0deg)';
+
+            coinContentEl.innerHTML = '<span class="coin-emoji-initial">🪙</span>';
+            resultTextEl.className = 'result-text';
+            resultTextEl.textContent = t.prompt;
+        }
+    </script>
+</body>
+</html>
